@@ -37,6 +37,12 @@ jobs:
           scripts/update-queries.sh "$RUNNER_TEMP/grammar"
           git diff --exit-code
 
+      - name: Check the code
+        run: |
+          rustup target add wasm32-wasip2
+          cargo fmt --check
+          cargo clippy --locked --target wasm32-wasip2 -- -D warnings
+
       - name: Package the extension
         run: |
           cd "$RUNNER_TEMP"
