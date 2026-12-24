@@ -34,11 +34,16 @@ The rest works without it. If `hark` is not on your `PATH`, say where it is in Z
 {
   "lsp": {
     "hark": {
-      "binary": { "path": "/path/to/hark", "arguments": ["lsp"] }
+      "binary": {
+        "path": "/path/to/hark",
+        "arguments": ["lsp"]
+      }
     }
   }
 }
 ```
+
+Both lines are needed: with a `path`, Zed runs exactly what is written here.
 
 Whether Zed formats a file when you save it is this setting, `"on"` or `"off"`:
 
