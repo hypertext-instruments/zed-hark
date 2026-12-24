@@ -1,10 +1,10 @@
 //! Starts HARK's language server, `hark lsp`, for Zed.
 
-use zed_extension_api::settings::LspSettings;
 use zed_extension_api::{self as zed, Command, LanguageServerId, Result, Worktree};
 
 const NOT_FOUND: &str = "`hark` is not on the PATH. Install it with \
-    `cargo install --locked hark-cli`, or set `lsp.hark.binary.path` in Zed's settings.";
+    `cargo install --locked hark-cli`, or set both `path` and `arguments` in Zed's settings: \
+    \"lsp\": { \"hark\": { \"binary\": { \"path\": \"/path/to/hark\", \"arguments\": [\"lsp\"] } } }";
 
 struct Hark;
 
@@ -13,20 +13,16 @@ impl zed::Extension for Hark {
         Self
     }
 
+    /// Zed does not call this if its settings have a path for the server.
     fn language_server_command(
         &mut self,
-        id: &LanguageServerId,
+        _id: &LanguageServerId,
         worktree: &Worktree,
     ) -> Result<Command> {
-        let binary = LspSettings::for_worktree(id.as_ref(), worktree)?.binary;
-        let (path, arguments, env) = match binary {
-            Some(binary) => (binary.path, binary.arguments, binary.env),
-            None => (None, None, None),
-        };
         Ok(Command {
-            command: path.or_else(|| worktree.which("hark")).ok_or(NOT_FOUND)?,
-            args: arguments.unwrap_or_else(|| vec!["lsp".to_owned()]),
-            env: env.unwrap_or_default().into_iter().collect(),
+            command: worktree.which("hark").ok_or(NOT_FOUND)?,
+            args: vec!["lsp".to_owned()],
+            env: Vec::new(),
         })
     }
 }
