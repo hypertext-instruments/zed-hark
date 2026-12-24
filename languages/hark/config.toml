@@ -1,0 +1,22 @@
+name = "HARK"
+grammar = "hark"
+path_suffixes = ["hark"]
+line_comments = ["// "]
+block_comment = { start = "/*", prefix = "", end = "*/", tab_size = 1 }
+tab_size = 2
+# So that a double click selects all of `$name`.
+word_characters = ["$"]
+autoclose_before = ",:)]} \n\t"
+brackets = [
+  { start = "{", end = "}", close = true, newline = true, not_in = ["string", "comment"] },
+  { start = "[", end = "]", close = true, newline = true, not_in = ["string", "comment"] },
+  { start = "(", end = ")", close = true, newline = true, not_in = ["string", "comment"] },
+  { start = "\"", end = "\"", close = true, newline = false, not_in = ["string", "comment"] },
+]
+# Indents after `{` and after a section's name. The next section lines up with the last. A rule
+# has no syntax tree until it has a condition, so indents.scm cannot do this alone.
+increase_indent_pattern = "(\\{|^\\s*(meta|patterns|select|condition)\\s*:)\\s*(//.*)?$"
+decrease_indent_pattern = "^\\s*\\}"
+decrease_indent_patterns = [
+  { pattern = "^\\s*(scope|patterns|select|condition)\\s*:", valid_after = ["section"] },
+]

@@ -1,0 +1,49 @@
+name: CI
+
+# Third-party actions are pinned to commits rather than tags, because a tag can be moved.
+# Dependabot keeps the pins and their version comments current.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  # The packager that Zed's extension list uses. Its commit is in the CI workflow of
+  # https://github.com/zed-industries/extensions.
+  ZED_EXTENSION_CLI_SHA: 9ee3c503a4bbbc6b4a0f8a789acca4871d773223
+  ZED_EXTENSION_CLI_SHA256: a6fca5ef11ff23f0ef8b03bd2453270591c9fc6c03700c3c92017e5082ada757
+
+jobs:
+  check:
+    name: Check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Check that the highlighting matches the grammar
+        run: |
+          rev=$(sed -n 's/^rev = "\(.*\)"$/\1/p' extension.toml)
+          git init --quiet "$RUNNER_TEMP/grammar"
+          git -C "$RUNNER_TEMP/grammar" fetch --quiet --depth 1 \
+            https://github.com/hypertext-instruments/tree-sitter-hark "$rev"
+          git -C "$RUNNER_TEMP/grammar" checkout --quiet FETCH_HEAD
+          scripts/update-queries.sh "$RUNNER_TEMP/grammar"
+          git diff --exit-code
+
+      - name: Package the extension
+        run: |
+          cd "$RUNNER_TEMP"
+          host=https://zed-extension-cli.nyc3.digitaloceanspaces.com
+          curl -fsSO "$host/$ZED_EXTENSION_CLI_SHA/x86_64-unknown-linux-gnu/zed-extension"
+          echo "$ZED_EXTENSION_CLI_SHA256  zed-extension" | sha256sum --check
+          chmod +x zed-extension
+          mkdir output
+          RUST_LOG=info ./zed-extension --source-dir "$GITHUB_WORKSPACE" --output-dir output \
+            --scratch-dir build

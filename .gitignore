@@ -1,0 +1,4 @@
+# What Zed and its packager build
+/grammars/
+/target/
+/extension.wasm
