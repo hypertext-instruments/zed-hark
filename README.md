@@ -6,6 +6,7 @@ HARK is a rule language for matching HAR files.
 For `.hark` files it adds:
 
 - errors and warnings while you type, and formatting
+- completion, and descriptions when you hover over a name
 - syntax highlighting, also inside regular expressions
 - an outline of rules, their patterns and their sets
 - indentation, bracket matching and comment toggling
@@ -13,7 +14,9 @@ For `.hark` files it adds:
 
 ## Install
 
-It is not in Zed's extension list yet, so install it from a clone. This needs Rust, installed with
+In Zed, run `zed: extensions` from the command palette, search for HARK, and choose "Install".
+
+If it is not listed, install it from a clone. This needs Rust, installed with
 [rustup](https://rustup.rs).
 
 1. `git clone https://github.com/hypertext-instruments/zed-hark`
@@ -22,7 +25,10 @@ It is not in Zed's extension list yet, so install it from a clone. This needs Ru
 
 The first time, Zed downloads a compiler for the grammar, which can take a minute.
 
-Errors, warnings and formatting come from the `hark` command, version 0.2.0 or newer:
+## The `hark` command
+
+Errors, warnings, formatting, completion and hover come from the `hark` command, version 0.3.0 or
+newer:
 
 ```bash
 cargo install --locked hark-cli
